@@ -1,0 +1,33 @@
+uniform vec2 uMouse;
+uniform vec2 uResolution;
+uniform float uTime;
+uniform float uVelocity;
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / uResolution.xy;
+
+    // correct aspect ratio
+    uv.x *= uResolution.x / uResolution.y;
+
+    vec2 mouse = uMouse;
+    mouse.x *= uResolution.x / uResolution.y;
+
+    float dist = distance(uv, mouse);
+
+    // glow falloff
+    float glow = smoothstep(0.25, 0.0, dist);
+
+    // velocity boosts intensity
+    glow *= 1.0 + uVelocity * 2.0;
+
+    // soft pulse
+    glow += sin(uTime * 2.0) * 0.05;
+
+    vec3 color = mix(
+        vec3(0.02, 0.0, 0.05),
+        vec3(0.8, 0.3, 1.0),
+        glow
+    );
+
+    gl_FragColor = vec4(color, 1.0);
+}
